@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.joblib
+.DS_Store
+*.aux
+*.log
+*.out
+AI4I49448.2020.00023.pdf
