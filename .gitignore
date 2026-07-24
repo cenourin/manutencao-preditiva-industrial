@@ -11,4 +11,7 @@ data/processed/*
 *.aux
 *.log
 *.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
 AI4I49448.2020.00023.pdf

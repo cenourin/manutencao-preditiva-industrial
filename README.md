@@ -23,8 +23,8 @@ Python · pandas · NumPy · Matplotlib · scikit-learn · Jupyter Notebook · j
 │   └── processed/      # dados tratados (não versionado)
 ├── notebooks/
 │   ├── 01_entendimento_dos_dados.ipynb
-│   ├── 02_limpeza_e_analise_exploratoria.ipynb   (em andamento)
-│   └── 03_modelagem_e_avaliacao.ipynb            (em andamento)
+│   ├── 02_limpeza_e_analise_exploratoria.ipynb
+│   └── 03_modelagem_e_avaliacao.ipynb
 ├── src/
 ├── models/
 ├── reports/
@@ -48,11 +48,27 @@ Execute os notebooks em ordem, a partir de `01_entendimento_dos_dados.ipynb`. Ca
 
 - [x] Notebook 01 — entendimento dos dados
 - [x] Notebook 02 — limpeza e análise exploratória
-- [ ] Notebook 03 — modelagem e avaliação (baseline, Regressão Logística, Árvore de Decisão/Random Forest, validação cruzada, matriz de confusão, análise de falsos negativos)
+- [x] Notebook 03 — modelagem e avaliação (baseline, Regressão Logística, Árvore de Decisão, Random Forest, validação cruzada, matriz de confusão, análise de falsos negativos)
 - [ ] Armazenamento do dataset bruto em Google Cloud Storage
 - [ ] Geração de relatório executivo com IA generativa (prompt estruturado, sem fine-tuning)
 
-Resultados e métricas serão adicionados a este README conforme os experimentos forem concluídos.
+## Resultados (conjunto de teste)
+
+Modelo final: **Random Forest**, escolhido por equilibrar recall da classe de falha e custo de falsos positivos (melhor F1-score, ROC-AUC e PR-AUC entre os modelos treinados).
+
+| Modelo | Precision | Recall | F1-score | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|
+| Dummy Classifier | 0,000 | 0,000 | 0,000 | — | — |
+| Regressão Logística | 0,204 | 0,912 | 0,333 | 0,934 | 0,446 |
+| Árvore de Decisão | 0,450 | 0,853 | 0,589 | 0,886 | 0,804 |
+| **Random Forest** | **0,887** | **0,809** | **0,846** | **0,964** | **0,849** |
+
+O Random Forest detecta 55 das 68 falhas do teste (13 falsos negativos) com apenas 7 falsos positivos em 1.932 registros sem falha. As variáveis mais relevantes são `Torque`, `Rotational speed` e `power`, consistentes com os mecanismos de falha por potência (`PWF`) e dissipação de calor (`HDF`) identificados na análise exploratória. Detalhes completos em `notebooks/03_modelagem_e_avaliacao.ipynb` e `reports/insights.md`.
+
+## Relatórios
+
+- [`reports/primeiras_impressoes.pdf`](reports/primeiras_impressoes.pdf) — entendimento dos dados e análise exploratória (Notebooks 01 e 02).
+- [`reports/relatorio_final.pdf`](reports/relatorio_final.pdf) — modelagem, avaliação de modelos e conclusões (Notebook 03).
 
 ## Limitações
 
