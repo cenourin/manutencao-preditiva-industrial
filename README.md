@@ -47,7 +47,7 @@ Execute os notebooks em ordem, a partir de `01_entendimento_dos_dados.ipynb`. Ca
 ## Status atual
 
 - [x] Notebook 01 — entendimento dos dados
-- [ ] Notebook 02 — limpeza e análise exploratória
+- [x] Notebook 02 — limpeza e análise exploratória
 - [ ] Notebook 03 — modelagem e avaliação (baseline, Regressão Logística, Árvore de Decisão/Random Forest, validação cruzada, matriz de confusão, análise de falsos negativos)
 - [ ] Armazenamento do dataset bruto em Google Cloud Storage
 - [ ] Geração de relatório executivo com IA generativa (prompt estruturado, sem fine-tuning)
