@@ -15,9 +15,15 @@ Pipeline de ciência de dados para estimar o risco de falha em equipamentos indu
 
 Falhas inesperadas em equipamentos industriais geram custo operacional, atrasos e risco. Este projeto investiga se dados de sensores (temperatura, torque, rotação, desgaste da ferramenta) permitem identificar, com antecedência, equipamentos com maior risco de falha — apoiando a priorização de inspeções de manutenção.
 
-## Dataset
+## Dataset e artigo de referência
 
-[AI4I 2020 Predictive Maintenance Dataset](https://doi.org/10.24432/C5HS5C) (UCI Machine Learning Repository, id 601), carregado programaticamente via [`ucimlrepo`](https://pypi.org/project/ucimlrepo/). 10.000 registros, 6 variáveis preditoras e a variável-alvo `Machine failure`. É um dataset sintético — essa limitação é discutida na seção [Limitações](#limitações).
+O projeto utiliza o **AI4I 2020 Predictive Maintenance Dataset** (UCI Machine Learning Repository, id 601), carregado programaticamente via [`ucimlrepo`](https://pypi.org/project/ucimlrepo/): 10.000 registros, 6 variáveis preditoras e a variável-alvo `Machine failure`. É um dataset sintético — essa limitação é discutida na seção [Limitações](#limitações).
+
+O dataset foi publicado junto ao artigo que descreve sua construção e os mecanismos de falha simulados (TWF, HDF, PWF, OSF, RNF), usados neste projeto para interpretar os resultados dos modelos:
+
+> MATZKA, S. **AI4I 2020 Predictive Maintenance Dataset**. UCI Machine Learning Repository, 2020. Disponível em: [doi.org/10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C).
+>
+> MATZKA, S. Explainable Artificial Intelligence for Predictive Maintenance Applications. **In:** 2020 Third International Conference on Artificial Intelligence for Industries (AI4I). p. 69-74, 2020. DOI: [10.1109/AI4I49448.2020.00023](https://doi.org/10.1109/AI4I49448.2020.00023).
 
 ## O que foi feito
 
@@ -74,6 +80,24 @@ Execute os notebooks em ordem, a partir de `01_entendimento_dos_dados.ipynb`. Ca
 
 ## Resultados
 
+### Desbalanceamento da variável-alvo
+
+A variável-alvo `Machine failure` apresenta forte desbalanceamento: 9.661 registros sem falha (96,61%) contra apenas 339 com falha (3,39%). Essa proporção orientou todas as decisões metodológicas seguintes — desde a divisão estratificada entre treino e teste até a escolha das métricas de avaliação.
+
+<img src="reports/readme_assets/fig_distribuicao_alvo.png" alt="Distribuição da variável-alvo Machine failure: 96,61% sem falha, 3,39% com falha" width="600">
+
+> "O desbalanceamento identificado (apenas 3,39% de casos positivos) tem duas implicações diretas para as etapas seguintes: (i) a acurácia não deve ser utilizada de forma isolada como métrica de avaliação, uma vez que um modelo que sempre prevê 'sem falha' já acertaria 96,61% das observações sem aprender qualquer padrão útil; e (ii) a divisão entre conjuntos de treino e teste deve ser estratificada, de modo a preservar a proporção de falhas em ambos os conjuntos."
+> — `reports/primeiras_impressoes.pdf`
+
+### Outliers em Rotational speed por classe
+
+A análise exploratória revelou que registros com falha apresentam proporção de outliers quase 4× maior do que registros sem falha, e em ambas as extremidades da distribuição — não só na cauda superior.
+
+<img src="reports/readme_assets/fig_boxplot_rotational_speed.png" alt="Boxplot de Rotational speed, geral e por classe (com e sem falha)" width="700">
+
+> "O grupo com falha apresenta caixa interquartil mais estreita (IQR = 95, contra 186 no grupo sem falha) e mediana inferior (1.365 rpm, contra 1.507 rpm), porém uma proporção de outliers quase quatro vezes maior (15,34% contra 4,00%). [...] no grupo com falha os valores atípicos ocorrem em ambas as extremidades da distribuição (abaixo de 1.200 rpm e acima de 2.000 rpm), enquanto no grupo sem falha concentram-se apenas na cauda superior."
+> — `reports/primeiras_impressoes.pdf`
+
 ### Comparação de modelos (conjunto de teste)
 
 Modelo final: **Random Forest**, escolhido por equilibrar recall da classe de falha e custo de falsos positivos (melhor F1-score, ROC-AUC e PR-AUC entre os modelos treinados).
@@ -85,9 +109,14 @@ Modelo final: **Random Forest**, escolhido por equilibrar recall da classe de fa
 | Árvore de Decisão | 0,450 | 0,853 | 0,589 | 0,886 | 0,804 |
 | **Random Forest** | **0,887** | **0,809** | **0,846** | **0,964** | **0,849** |
 
-A Regressão Logística maximiza o recall isoladamente (91,2%), mas gera 242 falsos positivos no teste — 12,5% de todos os equipamentos sem falha sinalizados incorretamente. O Random Forest recupera 80,9% das falhas com apenas 7 falsos positivos, o que motivou a escolha (detalhamento do trade-off em `reports/relatorio_final.pdf`).
+<img src="reports/readme_assets/fig_curvas_roc_pr.png" alt="Curvas ROC e Precision-Recall dos três modelos treinados" width="700">
+
+> "A Regressão Logística maximiza o recall isoladamente (91,2%, perdendo apenas 6 das 68 falhas do teste), mas ao custo de 242 falsos positivos, o equivalente a 12,5% de todos os equipamentos sem falha do teste sinalizados incorretamente para inspeção. Um volume de alarmes falsos dessa magnitude tende a gerar fadiga de alerta e corrói, na prática, a confiança da equipe de manutenção no modelo."
+> — `reports/relatorio_final.pdf`
 
 ### Matriz de confusão — Random Forest (conjunto de teste, 2.000 registros)
+
+<img src="reports/readme_assets/fig_matrizes_confusao.png" alt="Matrizes de confusão dos três modelos treinados no conjunto de teste" width="700">
 
 | | Previsto: sem falha | Previsto: falha |
 |---|---:|---:|
@@ -95,6 +124,8 @@ A Regressão Logística maximiza o recall isoladamente (91,2%), mas gera 242 fal
 | **Real: falha** (68) | 13 | 55 |
 
 ### Variáveis mais relevantes (Random Forest, importância por redução de impureza)
+
+<img src="reports/readme_assets/fig_importancia_variaveis.png" alt="Importância das variáveis no modelo Random Forest" width="600">
 
 | Variável | Importância |
 |---|---:|
@@ -104,7 +135,8 @@ A Regressão Logística maximiza o recall isoladamente (91,2%), mas gera 242 fal
 | Desgaste da ferramenta (min) | 0,132 |
 | Diferença de temperatura processo-ar (K) | 0,087 |
 
-Torque, velocidade de rotação e potência dominam a importância do modelo, consistentes com os mecanismos de falha por potência (`PWF`) e dissipação de calor (`HDF`) identificados na análise exploratória (`notebooks/02_limpeza_e_analise_exploratoria.ipynb`, `reports/primeiras_impressoes.pdf`).
+> "Torque, Rotational speed e power dominam a importância do modelo, seguidos por Tool wear e temp_diff. Esse resultado é consistente com os mecanismos de falha por potência (PWF) e por dissipação de calor (HDF) identificados na análise exploratória."
+> — `reports/relatorio_final.pdf`
 
 ### Exploração complementar não supervisionada (Notebook 04)
 
