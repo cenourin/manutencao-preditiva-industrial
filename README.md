@@ -69,15 +69,6 @@ jupyter notebook
 
 Execute os notebooks em ordem, a partir de `01_entendimento_dos_dados.ipynb`. Cada notebook roda de forma independente via `Restart Kernel and Run All` — o dataset bruto é baixado automaticamente na primeira execução e salvo em `data/raw/`.
 
-## Status atual
-
-- [x] Notebook 01 — entendimento dos dados
-- [x] Notebook 02 — limpeza e análise exploratória
-- [x] Notebook 03 — modelagem e avaliação (baseline, Regressão Logística, Árvore de Decisão, Random Forest, validação cruzada, matriz de confusão, análise de falsos negativos)
-- [x] Notebook 04 — exploração não supervisionada (K-Means, Isolation Forest), complementar à modelagem principal
-- [ ] Armazenamento do dataset bruto em Google Cloud Storage — planejado, não implementado
-- [ ] Geração de relatório executivo com IA generativa (prompt estruturado, sem fine-tuning) — planejado, não implementado
-
 ## Resultados
 
 ### Desbalanceamento da variável-alvo
