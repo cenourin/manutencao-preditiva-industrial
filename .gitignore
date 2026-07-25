@@ -16,6 +16,7 @@ data/processed/*
 *.synctex.gz
 AI4I49448.2020.00023.pdf
 vaga/
+*.png
 *.tex
 *.md
 !README.md
