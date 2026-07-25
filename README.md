@@ -24,7 +24,8 @@ Python · pandas · NumPy · Matplotlib · scikit-learn · Jupyter Notebook · j
 ├── notebooks/
 │   ├── 01_entendimento_dos_dados.ipynb
 │   ├── 02_limpeza_e_analise_exploratoria.ipynb
-│   └── 03_modelagem_e_avaliacao.ipynb
+│   ├── 03_modelagem_e_avaliacao.ipynb
+│   └── 04_exploracao_nao_supervisionada.ipynb
 ├── src/
 ├── models/
 ├── reports/
@@ -49,6 +50,7 @@ Execute os notebooks em ordem, a partir de `01_entendimento_dos_dados.ipynb`. Ca
 - [x] Notebook 01 — entendimento dos dados
 - [x] Notebook 02 — limpeza e análise exploratória
 - [x] Notebook 03 — modelagem e avaliação (baseline, Regressão Logística, Árvore de Decisão, Random Forest, validação cruzada, matriz de confusão, análise de falsos negativos)
+- [x] Notebook 04 — exploração não supervisionada (K-Means, Isolation Forest)
 - [ ] Armazenamento do dataset bruto em Google Cloud Storage
 - [ ] Geração de relatório executivo com IA generativa (prompt estruturado, sem fine-tuning)
 
@@ -64,6 +66,8 @@ Modelo final: **Random Forest**, escolhido por equilibrar recall da classe de fa
 | **Random Forest** | **0,887** | **0,809** | **0,846** | **0,964** | **0,849** |
 
 O Random Forest detecta 55 das 68 falhas do teste (13 falsos negativos) com apenas 7 falsos positivos em 1.932 registros sem falha. As variáveis mais relevantes são `Torque`, `Rotational speed` e `power`, consistentes com os mecanismos de falha por potência (`PWF`) e dissipação de calor (`HDF`) identificados na análise exploratória. Detalhes completos em `notebooks/03_modelagem_e_avaliacao.ipynb` e `reports/insights.md`.
+
+Como exploração complementar (Notebook 04), K-Means e Isolation Forest confirmam sinal de risco nas variáveis operacionais sem usar a variável-alvo (cluster de maior risco com taxa de falha 62% acima da média; anomalias com taxa de falha 10,8x maior que registros normais), mas com desempenho bem abaixo do modelo supervisionado — como esperado, já que não usam os rótulos.
 
 ## Relatórios
 
